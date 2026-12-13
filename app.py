@@ -17,21 +17,17 @@ st.set_page_config(
 # ==========================================
 st.markdown("""
 <style>
-
-/* Background utama */
 .stApp {
     background: #080d18;
     color: #ffffff;
 }
 
-/* Lebar dan jarak konten */
 .block-container {
     max-width: 1200px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* Seluruh teks */
 .stApp p,
 .stApp label,
 .stApp span,
@@ -41,7 +37,6 @@ st.markdown("""
     color: #f1f5f9 !important;
 }
 
-/* Heading */
 .stApp h1,
 .stApp h2,
 .stApp h3,
@@ -50,14 +45,8 @@ st.markdown("""
     font-weight: 700;
 }
 
-/* Header biru */
 .main-title {
-    background: linear-gradient(
-        120deg,
-        #102a43,
-        #1d4ed8,
-        #2563eb
-    );
+    background: linear-gradient(120deg, #102a43, #1d4ed8, #2563eb);
     padding: 35px;
     border-radius: 18px;
     margin-bottom: 30px;
@@ -134,21 +123,17 @@ div.stButton > button:hover {
     background-color: #2563eb;
 }
 
-/* Garis pemisah */
 hr {
     border-color: #334155 !important;
 }
 
-/* Caption */
 .stCaption {
     color: #94a3b8 !important;
 }
 
-/* Footer */
 footer {
     visibility: hidden;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -192,27 +177,27 @@ col1, col2 = st.columns(2)
 
 with col1:
     size = st.number_input(
-        "Size", value=0.0, format="%.4f"
+        "Size", value=0.0, format="%.2f"
     )
     weight = st.number_input(
-        "Weight", value=0.0, format="%.4f"
+        "Weight", value=0.0, format="%.2f"
     )
     sweetness = st.number_input(
-        "Sweetness", value=0.0, format="%.4f"
+        "Sweetness", value=0.0, format="%.2f"
     )
     crunchiness = st.number_input(
-        "Crunchiness", value=0.0, format="%.4f"
+        "Crunchiness", value=0.0, format="%.2f"
     )
 
 with col2:
     juiciness = st.number_input(
-        "Juiciness", value=0.0, format="%.4f"
+        "Juiciness", value=0.0, format="%.2f"
     )
     ripeness = st.number_input(
-        "Ripeness", value=0.0, format="%.4f"
+        "Ripeness", value=0.0, format="%.2f"
     )
     acidity = st.number_input(
-        "Acidity", value=0.0, format="%.4f"
+        "Acidity", value=0.0, format="%.2f"
     )
 
 st.divider()
@@ -233,55 +218,60 @@ if st.button("🔍 PREDIKSI KUALITAS APEL"):
         acidity
     ]], dtype=np.float32)
 
-    hasil = model.predict(data, verbose=0)[0]
-
-    prediksi = np.argmax(hasil)
-    probabilitas = hasil[prediksi] * 100
-
-    st.subheader("📊 Hasil Prediksi")
-
-    # Menampilkan hasil
-    if prediksi == 1:
-        st.markdown("""
-        <div class="result-card"
-        style="background:linear-gradient(90deg,#15803d,#22c55e);">
-            ✓ KUALITAS APEL: GOOD
-        </div>
-        """, unsafe_allow_html=True)
+    # Validasi input
+    if np.all(data == 0):
+        st.warning("Silakan masukkan karakteristik apel terlebih dahulu.")
 
     else:
-        st.markdown("""
-        <div class="result-card"
-        style="background:linear-gradient(90deg,#b91c1c,#ef4444);">
-            ✕ KUALITAS APEL: BAD
-        </div>
-        """, unsafe_allow_html=True)
+        hasil = model.predict(data, verbose=0)[0]
 
-    st.write("")
+        prediksi = np.argmax(hasil)
+        probabilitas = hasil[prediksi] * 100
 
-    # Informasi hasil
-    col3, col4 = st.columns(2)
+        st.subheader("📊 Hasil Prediksi")
 
-    with col3:
-        st.metric(
-            "Probabilitas Prediksi",
-            f"{probabilitas:.2f}%"
-        )
+        # Menampilkan hasil
+        if prediksi == 1:
+            st.markdown("""
+            <div class="result-card"
+            style="background:linear-gradient(90deg,#15803d,#22c55e);">
+                ✓ KUALITAS APEL: GOOD
+            </div>
+            """, unsafe_allow_html=True)
 
-    with col4:
-        st.metric(
-            "Kelas Prediksi",
-            "GOOD" if prediksi == 1 else "BAD"
-        )
+        else:
+            st.markdown("""
+            <div class="result-card"
+            style="background:linear-gradient(90deg,#b91c1c,#ef4444);">
+                ✕ KUALITAS APEL: BAD
+            </div>
+            """, unsafe_allow_html=True)
 
-    # Probabilitas setiap kelas
-    st.write("### Probabilitas Setiap Kelas")
+        st.write("")
 
-    st.write(f"BAD: {hasil[0]*100:.2f}%")
-    st.progress(float(hasil[0]))
+        # Informasi hasil
+        col3, col4 = st.columns(2)
 
-    st.write(f"GOOD: {hasil[1]*100:.2f}%")
-    st.progress(float(hasil[1]))
+        with col3:
+            st.metric(
+                "Probabilitas Prediksi",
+                f"{probabilitas:.2f}%"
+            )
+
+        with col4:
+            st.metric(
+                "Kelas Prediksi",
+                "GOOD" if prediksi == 1 else "BAD"
+            )
+
+        # Probabilitas setiap kelas
+        st.write("### Probabilitas Setiap Kelas")
+
+        st.write(f"BAD: {hasil[0]*100:.2f}%")
+        st.progress(float(hasil[0]))
+
+        st.write(f"GOOD: {hasil[1]*100:.2f}%")
+        st.progress(float(hasil[1]))
 
 
 # ==========================================
