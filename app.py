@@ -1,26 +1,33 @@
 
-# CSS tampilan aplikasi
+# 1. Import library
+import streamlit as st
+import numpy as np
+import tensorflow as tf
+
+# 2. Konfigurasi halaman
+st.set_page_config(
+    page_title="Apple Quality Prediction",
+    page_icon="🍎",
+    layout="wide"
+)
+
+# 3. CSS tampilan
 st.markdown("""
 <style>
-
-/* Background utama */
 .stApp {
     background-color: #f4f7fb;
     color: #1e293b;
 }
 
-/* Warna teks */
 .stApp p,
 .stApp label,
 .stApp h1,
 .stApp h2,
 .stApp h3,
-.stMarkdown,
-[data-testid="stWidgetLabel"] {
+.stMarkdown {
     color: #1e293b;
 }
 
-/* Header utama */
 .main-title {
     background: linear-gradient(120deg, #102a43, #2563eb);
     padding: 30px;
@@ -37,7 +44,6 @@ st.markdown("""
     color: #dbeafe !important;
 }
 
-/* Input */
 .stNumberInput label {
     color: #1e293b !important;
     font-weight: 600;
@@ -48,7 +54,6 @@ st.markdown("""
     background-color: white !important;
 }
 
-/* Tombol */
 div.stButton > button {
     background: #2563eb;
     color: white !important;
@@ -59,7 +64,6 @@ div.stButton > button {
     width: 100%;
 }
 
-/* Kartu hasil */
 .result-card {
     padding: 22px;
     border-radius: 12px;
@@ -68,6 +72,20 @@ div.stButton > button {
     font-size: 24px;
     font-weight: bold;
 }
-
 </style>
+""", unsafe_allow_html=True)
+
+# 4. Memuat model
+@st.cache_resource
+def load_model():
+    return tf.keras.models.load_model("model_apel.keras")
+
+model = load_model()
+# Header aplikasi
+st.markdown("""
+<div class="main-title">
+    <h1>🍎 Apple Quality Prediction</h1>
+    <p>Sistem Klasifikasi Kualitas Buah Apel Berbasis ANN</p>
+    <b>Model: ANN Architecture 64-32</b>
+</div>
 """, unsafe_allow_html=True)
